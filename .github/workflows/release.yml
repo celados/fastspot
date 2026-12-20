@@ -80,11 +80,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/release.sh ${{ github.event_name == 'push' && '--publish' || '' }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: celados/.github/actions/r2-artifact-upload@r2-artifact-v1
         if: steps.secrets.outputs.ready == 'true'
+        env:
+          R2_CI_ARTIFACTS_ACCESS_KEY_ID: ${{ secrets.R2_CI_ARTIFACTS_ACCESS_KEY_ID }}
+          R2_CI_ARTIFACTS_SECRET_ACCESS_KEY: ${{ secrets.R2_CI_ARTIFACTS_SECRET_ACCESS_KEY }}
         with:
           name: Spotcat-${{ github.ref_name }}
-          path: dist/*
+          path: dist
           if-no-files-found: error
 
       - name: Remove signing keychain
@@ -122,11 +125,15 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: celados/.github/actions/r2-artifact-download@r2-artifact-v1
         if: steps.r2.outputs.ready == 'true'
+        env:
+          R2_CI_ARTIFACTS_ACCESS_KEY_ID: ${{ secrets.R2_CI_ARTIFACTS_ACCESS_KEY_ID }}
+          R2_CI_ARTIFACTS_SECRET_ACCESS_KEY: ${{ secrets.R2_CI_ARTIFACTS_SECRET_ACCESS_KEY }}
         with:
           name: Spotcat-${{ github.ref_name }}
           path: dist
+          if-no-files-found: error
 
       - name: Upload to R2 and publish latest.json
         if: steps.r2.outputs.ready == 'true'

@@ -38,9 +38,3 @@ jobs:
 
       - name: Archive
         run: ditto -c -k --keepParent build/Spotcat.app Spotcat-unsigned.zip
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Spotcat-unsigned-${{ github.sha }}
-          path: Spotcat-unsigned.zip
-          if-no-files-found: error
